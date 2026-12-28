@@ -3,6 +3,7 @@ import { fmtPrice, PRICE_NOTE } from "@/lib/schema";
 import { Nav, Footer, Eyebrow, Wordmark } from "@/lib/ui";
 import { getDict, lp } from "@/lib/i18n";
 import HtmlLang from "@/lib/htmllang";
+import Pistol from "@/app/pistol";
 
 export default function Home({ lang = "en" }) {
   const t = getDict(lang);
@@ -38,6 +39,8 @@ export default function Home({ lang = "en" }) {
           <div className="v-amendnote">{h.amendNote}</div>
         </div>
       </section>
+
+      <Pistol />
 
       <section className="v-section" data-reveal>
         <div className="v-sectionhead">
