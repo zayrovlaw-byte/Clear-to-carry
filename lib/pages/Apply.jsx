@@ -10,6 +10,7 @@ export default function Apply({ lang = "en" }) {
     <div>
       <HtmlLang lang={lang} />
       <Nav lang={lang} />
+      <h1 className="v-sronly">See if you qualify for a New York City pistol license</h1>
       <Suspense fallback={<div className="v-page v-narrow"><p className="v-mutetext">…</p></div>}>
         <Flow t={t} lang={lang} />
       </Suspense>

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   const post = getDict("en").blog.find((p) => p.slug === slug);
   if (!post) return {};
   return {
-    title: post.title + " | Clear to Carry",
+    title: (post.title.length > 44 ? post.title : post.title + " | Clear to Carry"),
     description: post.dek,
     ...altMeta("en", "/blog/" + slug),
   };
