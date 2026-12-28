@@ -28,8 +28,7 @@ export async function GET(req) {
     await step("plainRead", () => raw.get(key, { type: "json" }), s);
     await step("conditionalNew", () => raw.setJSON(key + "-n", { at: 1 }, { onlyIfNew: true }), s);
     await step("withMetadata", () => raw.getWithMetadata(key, { type: "json" }), s);
-    await step("missingGet", () => raw.get("missing-" + key, { type: "json" }), s);
-    await step("missingWithMetadata", () => raw.getWithMetadata("missing-" + key, { type: "json" }), s);
+    await step("missingMetadata", () => raw.getMetadata("missing-" + key), s);
     await step("cleanup", async () => { await raw.delete(key); await raw.delete(key + "-n"); }, s);
   }
   await step("appRead", () => readDoc("health.json", null), s);
