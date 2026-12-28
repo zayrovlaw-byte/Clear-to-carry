@@ -7,6 +7,7 @@ const PATHS = [
   "/", "/apply", "/why-us", "/your-rights", "/blog", "/attorney", "/faq", "/privacy",
   ...BLOG_META.map((p) => "/blog/" + p.slug),
   "/licenses",
+  "/pricing",
   ...LICENSES.map((l) => "/licenses/" + l.slug),
 ];
 

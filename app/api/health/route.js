@@ -4,24 +4,36 @@ import { mailCheck } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
-/* Launch self-check. Reports only yes/no and error messages, never settings or records.
+const step = async (name, fn, out, ms = 6000) => {
+  const t = Date.now();
+  try {
+    const r = await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), ms))]);
+    out[name] = { ok: true, ms: Date.now() - t, r: r === undefined ? null : typeof r === "object" && r ? Object.keys(r) : r };
+  } catch (e) {
+    out[name] = { ok: false, ms: Date.now() - t, error: e.message };
+  }
+};
+
+/* Launch self-check. Reports only yes/no, timings and error messages, never settings or records.
    /api/health          storage check
    /api/health?mail=1   also tests the Gmail login */
 export async function GET(req) {
-  const out = { storage: await storageInfo() };
-  if (out.storage.mode !== "unavailable") {
-    const t = Date.now();
-    try {
-      const { etag } = await readDoc("health.json", null);
-      const wrote = await writeDoc("health.json", { at: new Date().toISOString() }, etag);
-      const back = await readDoc("health.json", null);
-      out.storage.writeRead = wrote && back.data?.at ? "ok" : "failed";
-      out.storage.ms = Date.now() - t;
-    } catch (e) {
-      out.storage.writeRead = "failed";
-      out.storage.error = e.message;
-    }
+  const out = { storage: await storageInfo(), steps: {} };
+  const s = out.steps;
+  if (out.storage.mode === "netlify-blobs") {
+    const { getStore } = await import("@netlify/blobs");
+    const raw = getStore({ name: "c2c-data", consistency: "strong" });
+    const key = "health-" + Date.now();
+    await step("plainWrite", () => raw.setJSON(key, { at: 1 }), s);
+    await step("plainRead", () => raw.get(key, { type: "json" }), s);
+    await step("conditionalNew", () => raw.setJSON(key + "-n", { at: 1 }, { onlyIfNew: true }), s);
+    await step("withMetadata", () => raw.getWithMetadata(key, { type: "json" }), s);
+    await step("cleanup", async () => { await raw.delete(key); await raw.delete(key + "-n"); }, s);
   }
+  await step("appWrite", async () => {
+    const { etag } = await readDoc("health.json", null);
+    return writeDoc("health.json", { at: new Date().toISOString() }, etag);
+  }, s);
   out.settings = {
     ADMIN_USERS: Boolean(process.env.ADMIN_USERS),
     SMTP_USER: Boolean(process.env.SMTP_USER),
@@ -29,7 +41,8 @@ export async function GET(req) {
     NOTIFY_EMAIL: Boolean(process.env.NOTIFY_EMAIL),
     SITE_URL: Boolean(process.env.SITE_URL),
     NEXT_PUBLIC_ZELLE_TO: Boolean(process.env.NEXT_PUBLIC_ZELLE_TO),
+    NEXT_PUBLIC_BOOKING_URL: Boolean(process.env.NEXT_PUBLIC_BOOKING_URL),
   };
-  if (new URL(req.url).searchParams.get("mail")) out.mail = await mailCheck();
+  if (new URL(req.url).searchParams.get("mail")) await step("mail", mailCheck, s, 9000);
   return NextResponse.json(out, { headers: { "cache-control": "no-store" } });
 }

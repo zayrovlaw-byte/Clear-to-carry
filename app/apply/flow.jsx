@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { fmtPrice } from "@/lib/schema";
 import { useSearchParams } from "next/navigation";
 import { Eyebrow } from "@/lib/ui";
 import { BOOKING_URL, PHONE, PHONE_TEL, CONSULT_FEE, ZELLE_TO, money } from "@/lib/content";
@@ -171,6 +172,26 @@ function Qualify({ go, t, lang }) {
   );
 }
 
+/* Step 2 of booking: the client picks an open time on the attorney's calendar.
+   NEXT_PUBLIC_BOOKING_URL is a Google Calendar appointment schedule (or any
+   booking page). Without it, the office calls to set the time. */
+function PickTime({ t, paid }) {
+  return (
+    <div className="v-step">
+      <div className="v-stephead"><span className="v-stepnum">2</span>{t.apply.pickTimeHead}</div>
+      {BOOKING_URL ? (
+        <>
+          <p className="v-mutetext">{paid ? t.apply.pickTimePaid : t.apply.pickTimeLede}</p>
+          <iframe className="v-scheduler" src={BOOKING_URL} title={t.apply.pickTimeHead} loading="lazy" />
+          <a className="v-quiet v-w100" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">{t.apply.schedulerCta}</a>
+        </>
+      ) : (
+        <p className="v-mutetext">{t.apply.bookedBody}</p>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- packages ----------------
    Levels of support. The consultation is the only fixed price; everything
    else is quoted at the consultation, based on the applicant's record. */
@@ -213,6 +234,7 @@ function Packages({ go, pickLicense, t }) {
                 <div className="v-licensename">{p.name}</div>
                 <div className="v-licenseline">{p.line}</div>
                 <div className="v-licensefor">{p.for}</div>
+                <div className="v-licenseprice">{fmtPrice(p.price) || t.apply.quoted}</div>
                 <span className="v-textlink">{t.apply.continue} →</span>
               </button>
             ))}
@@ -278,6 +300,8 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
       <div className="v-page v-narrow">
         <div className="v-lightbadge" style={{ color: GREEN, borderColor: GREEN }}>{t.apply.consultSentEyebrow}</div>
         <h1 className="v-h1 v-h1sm">{t.apply.bookedH1}</h1>
+        <p className="v-mutetext" style={{ marginBottom: 26 }}>{t.apply.bookedSteps}</p>
+        <div className="v-stephead"><span className="v-stepnum">1</span>{t.apply.payStepHead}</div>
         {booked.cardEnabled && (
           <>
             <PayCard clientId={booked.id} kind="consult" label={t.apply.payCard} t={t} />
@@ -291,11 +315,12 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
           <div className="v-zellerow"><span>{t.apply.zelleMemo}</span><strong>{booked.ref}</strong></div>
           <p className="v-zellenote">{t.apply.zelleNote} {booked.email}.</p>
         </div>
-        <p className="v-lede v-ledesm">{t.apply.bookedBody}</p>
-        {BOOKING_URL && (
-          <a className="v-gold v-w100" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">{t.apply.schedulerCta}</a>
-        )}
-        <a className={(BOOKING_URL || booked.cardEnabled ? "v-quiet v-mt" : "v-gold") + " v-w100"} href={PHONE_TEL}>{t.apply.consultCallNow} · {PHONE}</a>
+        <PickTime t={t} />
+        <div className="v-step">
+          <div className="v-stephead"><span className="v-stepnum">3</span>{t.apply.confirmStepHead}</div>
+          <p className="v-mutetext">{t.apply.confirmStepBody} {booked.email}.</p>
+        </div>
+        <a className={"v-quiet v-mt v-w100"} href={PHONE_TEL}>{t.apply.consultCallNow} · {PHONE}</a>
         <p className="v-legal v-mt">{t.apply.consultLegal}</p>
       </div>
     );
@@ -422,6 +447,7 @@ function Portal({ clientId, paidSession, t }) {
             : <span style={{ color: AMBER }}>{t.apply.portalConsultPending}</span>}
         </div>
         {justPaid && <div className="v-notice">{t.apply.paidNotice}</div>}
+        {(justPaid || c.consultPaid) && <PickTime t={t} paid />}
         <p className="v-lede v-ledesm">{t.apply.portalPendingBody}</p>
         {!c.consultPaid && c.cardEnabled && (
           <>

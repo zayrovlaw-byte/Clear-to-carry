@@ -4,10 +4,12 @@ import HtmlLang from "@/lib/htmllang";
 import { LICENSES, BOROUGHS } from "@/lib/licenses";
 import { SITE } from "@/lib/meta";
 import { getDict } from "@/lib/i18n";
+import { PACKAGE_META, PRICE_NOTE, fmtPrice } from "@/lib/schema";
 
 export default function License({ l }) {
   const t = getDict("en");
   const url = `${SITE}/licenses/${l.slug}`;
+  const price = PACKAGE_META.find((p) => p.page === l.slug)?.price;
   const ld = [
     {
       "@context": "https://schema.org",
@@ -17,6 +19,7 @@ export default function License({ l }) {
       description: l.metaDescription,
       url,
       provider: { "@type": "LegalService", name: "Clear to Carry", url: SITE, parentOrganization: { "@type": "LegalService", name: "Zayrov Law, P.C.", url: "https://zayrovlaw.com" } },
+      ...(price && { offers: { "@type": "Offer", price, priceCurrency: "USD", description: PRICE_NOTE, url: `${SITE}/pricing` } }),
       areaServed: [{ "@type": "City", name: "New York" }, ...BOROUGHS.map((b) => ({ "@type": "AdministrativeArea", name: b.replace(/^the /, "") }))],
     },
     {
@@ -45,6 +48,10 @@ export default function License({ l }) {
         <Eyebrow>{l.eyebrow}</Eyebrow>
         <h1 className="v-h1 v-h1sm">{l.h1}</h1>
         <p className="v-lede v-ledesm">{l.lede}</p>
+        <p className="v-licpricebar">
+          <span className="v-licenseprice" style={{ marginTop: 0 }}>{price ? `${fmtPrice(price)} flat attorney fee` : "Fee quoted at your consultation"}</span>
+          <span className="v-mutetext">{PRICE_NOTE} <Link href="/pricing">All pricing →</Link></span>
+        </p>
         <div className="v-artctabtns" style={{ marginBottom: 40 }}>
           <Link className="v-gold" href="/apply">{t.common.freeScreening}</Link>
           <Link className="v-quiet" href="/apply?view=packages">{t.common.getStarted99}</Link>

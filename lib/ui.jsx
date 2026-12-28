@@ -256,6 +256,7 @@ export function Nav({ lang = "en" }) {
   const t = getDict(lang);
   const links = [
     ["/licenses", t.nav.licenses || "Licenses"],
+    ["/pricing", t.nav.pricing || "Pricing"],
     ["/why-us", t.nav.why],
     ["/your-rights", t.nav.rights],
     ["/blog", t.nav.blog],

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { fmtPrice, PRICE_NOTE } from "@/lib/schema";
 import { Nav, Footer, Eyebrow, Wordmark } from "@/lib/ui";
 import { getDict, lp } from "@/lib/i18n";
 import HtmlLang from "@/lib/htmllang";
@@ -85,9 +86,11 @@ export default function Home({ lang = "en" }) {
               <div className="v-licensetier">{p.tier}</div>
               <div className="v-licensename">{p.name}</div>
               <div className="v-licenseline">{p.line}</div>
+              <div className="v-licenseprice">{fmtPrice(p.price) || t.apply.quoted}</div>
             </Link>
           ))}
         </div>
+        <p className="v-mutetext v-pricenoteline">{PRICE_NOTE} <Link href="/pricing">See all pricing →</Link></p>
       </section>
 
       <section className="v-consultband" data-reveal>
