@@ -8,7 +8,7 @@ import { PRICE_NOTE, fmtPrice } from "@/lib/schema";
 export const metadata = {
   title: "NYC Pistol License Cost | Flat Attorney Fees | Clear to Carry",
   description:
-    "Flat attorney fees for NYC gun licenses: rifle & shotgun $999, premises $1,726, concealed or special carry $2,650, VIP 3-in-1 $4,000. Payment plans accepted.",
+    "Flat attorney fees for NYC gun licenses: rifle & shotgun $999, premises $1,726, carry $2,650, guard $3,000, VIP 3-in-1 $4,000. Payment plans accepted.",
   alternates: { canonical: `${SITE}/pricing` },
 };
 

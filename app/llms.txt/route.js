@@ -19,7 +19,7 @@ ${LICENSES.map((l) => `- [${l.nav}](${SITE}/licenses/${l.slug}): ${l.metaDescrip
 - [Zayrov Law, P.C.](https://zayrovlaw.com)
 
 ## Fees
-Flat attorney fees: rifle & shotgun $999; premises $1,726; concealed carry or special carry $2,650; VIP 3-in-1 (premises, carry, rifle & shotgun) $4,000. Prices do not include State, City or training fees, and may change depending on the applicant's record. Payment plans are accepted. Consultation $159 (15 to 30 minutes), credited in full toward the fee and refundable if cancelled at least 24 hours ahead. Full pricing: ${SITE}/pricing
+Flat attorney fees: rifle & shotgun $999; premises $1,726; concealed, special or business carry $2,650; security guard $3,000; VIP 3-in-1 (premises, carry, rifle & shotgun) $4,000. Prices do not include State, City or training fees, and may change depending on the applicant's record. Payment plans are accepted. Consultation $159 (15 to 30 minutes), credited in full toward the fee and refundable if cancelled at least 24 hours ahead. Full pricing: ${SITE}/pricing
 
 Attorney Advertising. Licensing decisions are made solely by the issuing authority; no outcome is promised.
 `;
