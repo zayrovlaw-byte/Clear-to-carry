@@ -39,7 +39,7 @@ export default function Pricing() {
         <h1 className="v-h1 v-h1sm">What a NYC pistol license costs with an attorney</h1>
         <p className="v-lede v-ledesm">Flat attorney fees, listed up front. The attorney handles the file from the first call to the license in your hand.</p>
 
-        <table className="v-pricetable">
+        <div data-reveal><table className="v-pricetable">
           <tbody>
             {rows.map((p) => (
               <tr key={p.id}>
@@ -54,8 +54,9 @@ export default function Pricing() {
               <td><div className="v-licenseprice">$159</div></td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 
+        <div data-reveal>
         <h2 className="v-h2" style={{ marginTop: 54 }}>What the price covers, and what it does not</h2>
         <ul className="v-list">
           <li>{PRICE_NOTE}</li>
@@ -64,8 +65,9 @@ export default function Pricing() {
           <li>Payment plans are accepted. Ask at your consultation.</li>
           <li>The $159 consultation fee is credited in full toward your attorney fee.</li>
         </ul>
+        </div>
 
-        <div className="v-artcta">
+        <div className="v-artcta" data-reveal>
           <div className="v-artctatext">Find out where you stand in 60 seconds, then speak with the attorney.</div>
           <div className="v-artctabtns">
             <Link className="v-gold" href="/apply">{t.common.freeScreening}</Link>
