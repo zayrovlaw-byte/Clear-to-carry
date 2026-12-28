@@ -1,0 +1,40 @@
+/* Home page 3D pistol sequence (app/pistol.jsx, lib/pistol/scene.js) */
+.v-pistol { position: relative; height: 480vh; background: var(--bg); border-top: 1px solid var(--line); }
+.v-pistolstage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background:
+    radial-gradient(55% 50% at 50% 58%, rgba(201, 169, 106, 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #141317 0%, var(--bg) 70%);
+}
+.v-pistolstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s ease; }
+.v-pistol.is-live canvas { opacity: 1; }
+.v-pistolvignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(80% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7) 100%); }
+.v-pistolcap { position: absolute; top: clamp(72px, 11vh, 120px); left: 0; right: 0; z-index: 3; text-align: center; padding: 0 var(--pad); pointer-events: none; }
+.v-pistolcap h2 { font: 400 clamp(26px, 3.4vw, 46px)/1.15 var(--serif); color: var(--text); margin: 8px 0 0; }
+.v-pistolcap p { color: var(--muted); max-width: 56ch; margin: 8px auto 0; }
+.v-pistolcap.in > * { animation: v-pistolcap 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.v-pistolcap.in h2 { animation-delay: 0.06s; }
+.v-pistolcap.in p { animation-delay: 0.12s; }
+@keyframes v-pistolcap { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.v-pistollabels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.v-pistoltag { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
+.v-pistoltag::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+.v-pistoltag::after { content: ""; position: absolute; left: 4px; top: 0; width: 26px; height: 1px; background: var(--gold); transform-origin: left; transform: rotate(-28deg); }
+.v-pistoltag b, .v-pistoltag span { width: max-content; translate: var(--shift, 0px) 0; }
+.v-pistoltag b { display: block; margin: -40px 0 0 24px; font: 500 11px/1.4 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-2); }
+.v-pistoltag span { display: block; margin-left: 24px; font-size: 13px; color: var(--text-2); }
+.v-pistoltag.left b, .v-pistoltag.left span { transform: translateX(calc(-100% - 48px)); text-align: right; }
+.v-pistoltag.left::after { left: -30px; transform-origin: right; transform: rotate(28deg); }
+.v-pistolhint { position: absolute; bottom: 22px; left: 0; right: 0; z-index: 3; text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; transition: opacity 0.4s; }
+.v-pistol--still { height: auto; padding: clamp(56px, 9vw, 110px) 0 0; overflow: hidden; }
+.v-pistol--still .v-pistolcap { position: static; }
+.v-pistol--still img { -webkit-mask-image: radial-gradient(70% 75% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(70% 75% at 50% 55%, #000 55%, transparent 100%); display: block; width: 100%; max-width: 1280px; height: auto; margin: 0 auto; }
+@media (max-width: 760px) {
+  .v-pistol { height: 400vh; }
+  .v-pistolcap p { font-size: 14px; }
+  .v-pistoltag b { font-size: 8.5px; letter-spacing: 0.12em; margin-top: -30px; margin-left: 14px; }
+  .v-pistoltag span { font-size: 10.5px; margin-left: 14px; }
+  .v-pistoltag.left b, .v-pistoltag.left span { transform: translateX(calc(-100% - 26px)); }
+  .v-pistoltag::after { width: 14px; }
+  .v-pistoltag.left::after { left: -18px; }
+}
