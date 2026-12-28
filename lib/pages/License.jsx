@@ -59,20 +59,20 @@ export default function License({ l }) {
 
         <div className="v-article">
           {l.sections.map((s, i) => (
-            <section key={i} style={{ marginTop: 40 }}>
+            <section key={i} style={{ marginTop: 40 }} data-reveal>
               <h2 className="v-h2">{s.h}</h2>
               {s.p?.map((p, k) => <p className="v-artp" key={k}>{p}</p>)}
               {s.list && <ul className="v-list">{s.list.map((li, k) => <li key={k}>{li}</li>)}</ul>}
             </section>
           ))}
-          <section style={{ marginTop: 40 }}>
+          <section style={{ marginTop: 40 }} data-reveal>
             <h2 className="v-h2">Serving all five boroughs</h2>
             <p className="v-artp">
               Applicants in {BOROUGHS.slice(0, -1).join(", ")} and {BOROUGHS.at(-1)}, before the NYPD License Division at One Police Plaza. Consultations by phone or video, and in person by appointment.
             </p>
           </section>
           {l.faqs?.length > 0 && (
-            <section style={{ marginTop: 40 }}>
+            <section style={{ marginTop: 40 }} data-reveal>
               <h2 className="v-h2">Common questions</h2>
               {l.faqs.map((f, i) => (
                 <div key={i} style={{ marginBottom: 22 }}>
@@ -84,7 +84,7 @@ export default function License({ l }) {
           )}
         </div>
 
-        <div className="v-artcta">
+        <div className="v-artcta" data-reveal>
           <div className="v-artctatext">Find out where you stand in 60 seconds, then speak with the attorney.</div>
           <div className="v-artctabtns">
             <Link className="v-gold" href="/apply">{t.common.freeScreening}</Link>
@@ -92,10 +92,12 @@ export default function License({ l }) {
           </div>
         </div>
 
+        <div data-reveal>
         <h2 className="v-h2" style={{ marginTop: 54 }}>Other licenses and matters</h2>
         <ul className="v-list">
           {others.map((o) => <li key={o.slug}><Link href={`/licenses/${o.slug}`}>{o.h1}</Link></li>)}
         </ul>
+        </div>
         <p className="v-legal v-mt">Attorney Advertising. Licensing decisions are made solely by the issuing authority; no outcome is promised. This page is general information, not legal advice.</p>
       </div>
       <Footer lang="en" />

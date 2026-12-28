@@ -22,7 +22,7 @@ export default function Licenses() {
         <p className="v-lede v-ledesm">
           Pick the license you need, or the problem you are facing. Not sure which applies? The free 60-second screening will tell you.
         </p>
-        <div className="v-protectgrid" style={{ marginTop: 40 }}>
+        <div className="v-protectgrid" style={{ marginTop: 40 }} data-reveal>
           {LICENSES.map((l) => (
             <Link className="v-protectcard" href={`/licenses/${l.slug}`} key={l.slug} style={{ textDecoration: "none", color: "inherit" }}>
               <div className="v-protecttitle">{l.nav}</div>
