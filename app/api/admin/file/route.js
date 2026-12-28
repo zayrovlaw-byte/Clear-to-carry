@@ -1,8 +1,7 @@
-import { promises as fs } from "fs";
-import path from "path";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { getClient, UPLOAD_DIR } from "@/lib/db";
+import { getClient } from "@/lib/db";
+import { getFile } from "@/lib/store";
 
 const TYPES = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif" };
 
@@ -14,9 +13,8 @@ export async function GET(req) {
   const client = await getClient(u.searchParams.get("client"));
   const doc = client?.docs?.[u.searchParams.get("item")];
   if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const file = path.join(UPLOAD_DIR, client.id, path.basename(doc.stored));
-  const data = await fs.readFile(file).catch(() => null);
-  if (!data) return NextResponse.json({ error: "File missing on disk" }, { status: 404 });
+  const data = await getFile(`${client.id}/${doc.stored}`);
+  if (!data) return NextResponse.json({ error: "File missing from storage" }, { status: 404 });
   const ext = doc.name.toLowerCase().split(".").pop();
   return new NextResponse(data, {
     headers: {

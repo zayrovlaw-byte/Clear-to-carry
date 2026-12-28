@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "next": "16.4.6",
     "nodemailer": "10.6.0",
     "react": "19.3.1",

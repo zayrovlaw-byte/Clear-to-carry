@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+
+[functions]
+  directory = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # These appear on the site or in emails by design, so Netlify's secret scan should not block the build.
+  SECRETS_SCAN_OMIT_KEYS = "NOTIFY_EMAIL,SMTP_USER,MAIL_FROM,NEXT_PUBLIC_ZELLE_TO,SITE_URL"

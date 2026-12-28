@@ -406,8 +406,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .a-stats { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 760px) {
-  .v-navin { flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 14px; padding-bottom: 14px; }
-  .v-navright { justify-content: flex-start; gap: 6px 16px; }
+  .v-navin { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 12px; padding-bottom: 10px; }
+  .v-navright { justify-content: flex-start; gap: 18px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-bottom: 2px; }
+  .v-navright::-webkit-scrollbar { display: none; }
+  .v-navlink { font-size: 14px; padding: 6px 0; }
   .v-nav { position: relative; }
   .v-comparegrid, .v-cards2, .v-protectgrid, .v-licensegrid, .v-tiers, .v-stepsgrid { grid-template-columns: 1fr; }
   .v-comparecol + .v-comparecol { border-left: 0; border-top: 1px solid var(--line); }

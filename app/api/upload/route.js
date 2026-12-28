@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
 import crypto from "crypto";
-import { getClient, updateClient, publicClient, UPLOAD_DIR, addLog, portalLink } from "@/lib/db";
+import { getClient, updateClient, publicClient, addLog, portalLink } from "@/lib/db";
+import { putFile } from "@/lib/store";
 import { mailClient } from "@/lib/clientmail";
 import { emails } from "@/lib/emails";
 import { notifyOffice } from "@/lib/mail";
 import { getDict } from "@/lib/i18n";
 
-const MAX_BYTES = 15 * 1024 * 1024;
+const MAX_BYTES = 5.5 * 1024 * 1024; // hosting limit is 6 MB per request
 const ALLOWED = new Set([
   "application/pdf", "image/jpeg", "image/png", "image/heic", "image/heif", "image/webp",
 ]);
@@ -27,7 +26,7 @@ export async function POST(req) {
     if (!client) return NextResponse.json({ error: "Unknown client." }, { status: 404 });
     if (!client.portalOpen) return NextResponse.json({ error: "Your portal opens after your consultation." }, { status: 403 });
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "File is over 15 MB. A phone photo or standard PDF is fine." }, { status: 413 });
+      return NextResponse.json({ error: "File is over 5 MB. Take a phone photo of the page, or save the PDF at a smaller size." }, { status: 413 });
     }
     // Some phones send HEIC with an empty type; accept by extension in that case.
     const ext = (file.name || "").toLowerCase().split(".").pop();
@@ -35,10 +34,8 @@ export async function POST(req) {
       return NextResponse.json({ error: "Send a PDF or a photo (JPG, PNG, HEIC)." }, { status: 415 });
     }
     const safeName = (file.name || "upload").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
-    const dir = path.join(UPLOAD_DIR, client.id);
-    await fs.mkdir(dir, { recursive: true });
     const stored = crypto.randomBytes(6).toString("hex") + "_" + itemId + "_" + safeName;
-    await fs.writeFile(path.join(dir, stored), Buffer.from(await file.arrayBuffer()));
+    await putFile(`${client.id}/${stored}`, Buffer.from(await file.arrayBuffer()));
     const updated = await updateClient(client.id, (cur) => ({
       docs: {
         ...(cur.docs || {}),
@@ -63,5 +60,5 @@ export async function POST(req) {
   }
 }
 
-/* Next.js route config: allow the 15 MB body. */
+/* Next.js route config: allow time for the upload and emails. */
 export const maxDuration = 60;

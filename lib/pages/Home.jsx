@@ -148,7 +148,6 @@ export default function Home({ lang = "en" }) {
         <Link className="v-gold" href={lp(lang, "/apply")}>{t.common.qualify60}</Link>
       </section>
 
-      <p className="v-legal v-legalwide">{h.legal}</p>
 
       <div className="v-stickycta">
         <span className="v-stickytext">{h.stickyText}</span>
