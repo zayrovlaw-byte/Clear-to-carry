@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LICENSES } from "@/lib/licenses";
 import { PHONE, PHONE_TEL, BOOKING_URL } from "@/lib/content";
 import { getDict, lp } from "@/lib/i18n";
 import LangSwitch from "@/lib/langswitch";
@@ -254,6 +255,8 @@ export function BookLink({ children, className = "v-gold", onFallback, onNavigat
 export function Nav({ lang = "en" }) {
   const t = getDict(lang);
   const links = [
+    ["/licenses", t.nav.licenses || "Licenses"],
+    ["/pricing", t.nav.pricing || "Pricing"],
     ["/why-us", t.nav.why],
     ["/your-rights", t.nav.rights],
     ["/blog", t.nav.blog],
@@ -290,8 +293,18 @@ export function Footer({ lang = "en" }) {
       <p className="v-foottext" style={{ marginTop: 14 }}>
         {t.footer.service} · {PHONE}
       </p>
+      <p className="v-foottext v-footlinks" style={{ marginTop: 0 }}>
+        {LICENSES.map((l) => (
+          <Link className="v-navlink" href={`/licenses/${l.slug}`} key={l.slug}>{l.nav}</Link>
+        ))}
+      </p>
+      <p className="v-foottext" style={{ marginTop: 0 }}>
+        Serving Manhattan, Brooklyn, Queens, the Bronx and Staten Island
+      </p>
       <p className="v-foottext" style={{ marginTop: 0 }}>
         <Link className="v-navlink" href={lp(lang, "/privacy")}>{t.footer.privacy}</Link>
+        {" · "}
+        <a className="v-navlink" href="https://zayrovlaw.com" target="_blank" rel="noopener">Zayrov Law, P.C.</a>
       </p>
       <div className="v-advlabel">{t.common.attorneyAdvertising}</div>
       <p className="v-legal">{t.footer.legal}</p>

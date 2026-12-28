@@ -5,11 +5,11 @@ import Reveal from "./reveal";
    domain, change it here and in app/sitemap.js + app/robots.js. */
 export const metadata = {
   metadataBase: new URL("https://cleartocarrynyc.com"),
-  title: "Clear to Carry | NYC Pistol Licensing Service | Zayrov Law, P.C.",
+  title: "NYC Pistol License & Concealed Carry Lawyer | Clear to Carry",
   description:
     "New York City pistol licensing, handled entirely by counsel. Carry, premise, business, special carry, long gun, and security guard licenses. Attorney-handled, start to license. Free eligibility screening in 60 seconds; $159 consultation credited toward your retainer.",
   keywords:
-    "NYC concealed carry lawyer, NYC gun license attorney, NYPD License Division, carry permit attorney New York, non-resident carry NYC, premise license lawyer",
+    "NYC pistol license lawyer, NYC concealed carry license, NYPD License Division attorney, NYC gun permit, premises license NYC, pistol license denied NYC, Second Amendment lawyer NYC",
   openGraph: {
     title: "Clear to Carry | Protect your home. Protect your business.",
     description:
@@ -47,7 +47,7 @@ export default function RootLayout({ children }) {
               name: "Clear to Carry",
               alternateName: "Zayrov Law, P.C.",
               description:
-                "New York City pistol licensing service. Carry, premise, business, special carry, long gun, and security guard licences, handled entirely by an attorney.",
+                "New York City pistol licensing service. Carry, premise, business, special carry, long gun, and security guard licenses, plus denials and appeals, handled by an attorney.",
               url: "https://cleartocarrynyc.com",
               telephone: "+1-347-335-5723",
               priceRange: "$$",
@@ -59,7 +59,13 @@ export default function RootLayout({ children }) {
                 postalCode: "11572",
                 addressCountry: "US",
               },
-              areaServed: { "@type": "City", name: "New York" },
+              areaServed: [
+                { "@type": "City", name: "New York" },
+                ...["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"].map((name) => ({ "@type": "AdministrativeArea", name })),
+              ],
+              parentOrganization: { "@type": "LegalService", name: "Zayrov Law, P.C.", url: "https://zayrovlaw.com" },
+              sameAs: ["https://zayrovlaw.com/practice/pistol-permits"],
+              knowsAbout: ["NYC pistol licenses", "Concealed carry licenses", "NYPD License Division", "Premises licenses", "Special carry licenses", "Rifle and shotgun permits", "Pistol license denials and appeals", "Article 78 proceedings", "Second Amendment"],
               knowsLanguage: ["en", "es", "ru", "he"],
             }),
           }}
