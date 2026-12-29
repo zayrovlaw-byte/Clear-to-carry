@@ -633,3 +633,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* An odd card out on the last row spans the full width instead of leaving a gap */
 .v-licensegrid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 @media (max-width: 980px) { .v-licensegrid > :last-child:nth-child(3n+1) { grid-column: auto; } .v-licensegrid > :last-child:nth-child(2n+1) { grid-column: 1 / -1; } }
+
+/* Home hero: real Lower Manhattan skyline, toned dark gold */
+.v-herolanding {
+  background-image:
+    linear-gradient(180deg, rgba(10, 8, 5, 0.62) 0%, rgba(10, 8, 5, 0.42) 55%, rgba(12, 12, 14, 0.92) 100%),
+    url("/images/hero-skyline-night.webp");
+  background-size: cover;
+  background-position: center 60%;
+  background-repeat: no-repeat;
+}
+@media (max-width: 760px) {
+  .v-herolanding { background-position: 46% 62%; }
+}
