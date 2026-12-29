@@ -306,6 +306,12 @@ export function Footer({ lang = "en" }) {
         {" · "}
         <a className="v-navlink" href="https://zayrovlaw.com" target="_blank" rel="noopener">Zayrov Law, P.C.</a>
       </p>
+      <p className="v-foottext" style={{ marginTop: 0, fontSize: "11px", opacity: 0.7 }}>
+        Skyline photo (toned):{" "}
+        <a className="v-navlink" href="https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_November_2014_panorama_3.jpg" target="_blank" rel="noopener">Lower Manhattan from Jersey City, Wikimedia Commons</a>
+        {", "}
+        <a className="v-navlink" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>
+      </p>
       <div className="v-advlabel">{t.common.attorneyAdvertising}</div>
       <p className="v-legal">{t.footer.legal}</p>
     </footer>
