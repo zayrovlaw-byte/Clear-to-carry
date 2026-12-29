@@ -50,7 +50,7 @@ export default function Pricing() {
             ))}
             <tr>
               <th>Consultation</th>
-              <td className="v-pdesc">15–30 minutes with the attorney. Credited in full toward your fee; refunded if you cancel at least 24 hours ahead.</td>
+              <td className="v-pdesc">15–30 minutes with the attorney. Earned at the consultation and credited in full toward your fee. Missed appointments or cancellations with less than 24 hours' notice forfeit the fee.</td>
               <td><div className="v-licenseprice">$159</div></td>
             </tr>
           </tbody>
