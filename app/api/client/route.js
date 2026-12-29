@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { addClient, getClient, updateClient, publicClient, portalLink, siteUrl, addLog } from "@/lib/db";
+import { addClient, getClient, updateClient, publicClient, portalLink, siteUrl, addLog, reserveSlot } from "@/lib/db";
+import { isOpenSlot, formatSlot } from "@/lib/schedule";
+import crypto from "crypto";
 import { mailClient } from "@/lib/clientmail";
 import { notifyOffice } from "@/lib/mail";
 import { emails } from "@/lib/emails";
@@ -23,8 +25,20 @@ export async function POST(req) {
     if (!name || !phone || !/.+@.+\..+/.test(email) || body.ack !== true) {
       return NextResponse.json({ error: "Name, phone, email, and acknowledgment are required." }, { status: 400 });
     }
+    // The client picks a time on the calendar; hold it before creating the record.
+    const id = crypto.randomUUID();
+    let appointment;
+    if (body.slot) {
+      const t = Date.parse(body.slot);
+      if (!Number.isFinite(t)) return NextResponse.json({ error: "Please pick a time." }, { status: 400 });
+      appointment = new Date(t).toISOString();
+      const ok = await reserveSlot(appointment, id, (iso, taken) => isOpenSlot(iso, taken));
+      if (!ok) return NextResponse.json({ error: "slot_taken" }, { status: 409 });
+    }
     const licence = getDict("en").packages.find((p) => p.id === body.licence);
     const client = await addClient({
+      id,
+      appointment,
       name,
       phone,
       email,
@@ -44,20 +58,21 @@ export async function POST(req) {
     });
     const link = portalLink(client);
     await notifyOffice(
-      `CONSULT BOOKED: ${name} · ${money(CONSULT_FEE)} · ${lang.toUpperCase()}`,
+      `CONSULT BOOKED: ${name}` + (appointment ? ` · ${formatSlot(appointment, "en", false)}` : "") + ` · ${money(CONSULT_FEE)} · ${lang.toUpperCase()}`,
+      (appointment ? `APPOINTMENT: ${formatSlot(appointment, "en")}. Call the client at ${phone}.\n\n` : "") +
       `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nLanguage: ${lang}\n` +
         (client.licence ? `Licence: ${client.licence}\n` : "") +
         (client.interest ? `Protecting: ${client.interest}\n` : "") +
         (client.light ? `Screening: ${client.light}\n` : "") +
         (client.answers ? "Answers:\n" + client.answers.map((a) => `  ${a.id}: ${a.answer}`).join("\n") + "\n" : "") +
         (client.note ? `Note: ${client.note}\n` : "") +
-        `Ref: ${client.ref}\n\nWatch for a Zelle payment of ${money(CONSULT_FEE)} with memo ${client.ref}, then call to schedule. ` +
+        `Ref: ${client.ref}\n\nWatch for a Zelle payment of ${money(CONSULT_FEE)} with memo ${client.ref}` + (appointment ? ". " : ", then call to schedule. ") +
         `Dashboard: ${siteUrl()}/admin`,
       email
     );
-    await addLog(client.id, "Booked a consultation online" + (client.light ? ` (screening: ${client.light})` : ""), "Client");
+    await addLog(client.id, "Booked a consultation online" + (appointment ? " for " + formatSlot(appointment, "en", false) : "") + (client.light ? ` (screening: ${client.light})` : ""), "Client");
     await mailClient(client, emails(lang).consultBooked(client, link, cardEnabled()));
-    return NextResponse.json({ id: client.id, ref: client.ref, cardEnabled: cardEnabled() });
+    return NextResponse.json({ id: client.id, ref: client.ref, appointment, cardEnabled: cardEnabled() });
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: "Something went wrong. Please call us." }, { status: 500 });

@@ -655,3 +655,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .v-herolanding .v-amendband { background: rgba(10, 9, 8, 0.82); }
 .v-herolanding .v-amendband .v-amendnote { color: #cfc9bf; }
 .v-herolanding .v-h1 em { text-shadow: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(0, 0, 0, 0.45)); }
+
+/* Booking calendar */
+.v-slotdays { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 6px; scroll-snap-type: x mandatory; }
+.v-slotday { flex: 0 0 auto; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 10px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; scroll-snap-align: start; }
+.v-slotday strong { font-size: 20px; font-weight: 500; letter-spacing: 0; color: inherit; }
+.v-slotday:hover { border-color: var(--gold); }
+.v-slotday.v-chipon strong { color: var(--gold-ink); }
+.v-slottimes .v-chip { min-width: 92px; text-align: center; }
+.v-slotnote { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.v-slotnote strong { color: var(--gold); font-weight: 500; }
+.v-apptime { font-size: 20px; color: var(--gold); margin: 4px 0 8px; }

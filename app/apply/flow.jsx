@@ -4,6 +4,7 @@ import { fmtPrice } from "@/lib/schema";
 import { useSearchParams } from "next/navigation";
 import { Eyebrow } from "@/lib/ui";
 import { BOOKING_URL, PHONE, PHONE_TEL, CONSULT_FEE, ZELLE_TO, money } from "@/lib/content";
+import { SCHEDULE, formatSlot } from "@/lib/schedule";
 
 const GREEN = "#7FB592", RED = "#D27A6A", AMBER = "#C9A96A";
 
@@ -172,6 +173,72 @@ function Qualify({ go, t, lang }) {
   );
 }
 
+/* The booking calendar: open dates, then open times on the chosen date (New York time). */
+const dayKey = (iso) => new Date(iso).toLocaleDateString("en-CA", { timeZone: SCHEDULE.tz });
+const LOC = { en: "en-US", es: "es-US", ru: "ru-RU" };
+function SlotPicker({ t, lang, value, onChange, reloadKey }) {
+  const [slots, setSlots] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [day, setDay] = useState("");
+  useEffect(() => {
+    let live = true;
+    setSlots(null); setFailed(false);
+    fetch("/api/slots", { cache: "no-store" }).then((r) => r.json()).then((d) => {
+      if (!live) return;
+      const list = Array.isArray(d.slots) ? d.slots : [];
+      setSlots(list); setFailed(!!d.error);
+      if (list.length) setDay((cur) => (cur && list.some((x) => dayKey(x) === cur) ? cur : dayKey(list[0])));
+    }).catch(() => live && (setSlots([]), setFailed(true)));
+    return () => { live = false; };
+  }, [reloadKey]);
+  const loc = LOC[lang] || "en-US";
+  const days = slots ? [...new Set(slots.map(dayKey))] : [];
+  const times = slots ? slots.filter((x) => dayKey(x) === day) : [];
+  return (
+    <div className="v-field">
+      <span className="v-fieldlabel">{t.apply.slotHead}</span>
+      {slots === null ? <p className="v-mutetext">{t.apply.slotLoading}</p>
+        : !slots.length ? <p className="v-mutetext">{failed ? t.apply.slotError : t.apply.slotNone} <a className="v-goldlink" href={PHONE_TEL}>{PHONE}</a>.</p>
+        : (
+        <>
+          <div className="v-slotdays" role="listbox" aria-label={t.apply.slotHead}>
+            {days.map((k) => {
+              const d = new Date(k + "T12:00:00Z");
+              return (
+                <button key={k} type="button" role="option" aria-selected={day === k}
+                  className={"v-slotday" + (day === k ? " v-chipon" : "")} onClick={() => setDay(k)}>
+                  <span>{d.toLocaleDateString(loc, { timeZone: "UTC", weekday: "short" })}</span>
+                  <strong>{d.toLocaleDateString(loc, { timeZone: "UTC", day: "numeric" })}</strong>
+                  <span>{d.toLocaleDateString(loc, { timeZone: "UTC", month: "short" })}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="v-chips v-slottimes">
+            {times.map((x) => (
+              <button key={x} type="button" aria-pressed={value === x}
+                className={"v-chip" + (value === x ? " v-chipon" : "")} onClick={() => onChange(value === x ? "" : x)}>
+                {new Date(x).toLocaleTimeString(loc, { timeZone: SCHEDULE.tz, hour: "numeric", minute: "2-digit" })}
+              </button>
+            ))}
+          </div>
+          <p className="v-slotnote">{value ? <>{t.apply.slotPicked} <strong>{formatSlot(value, lang)}</strong></> : t.apply.slotTz}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Appointment({ t, lang, iso, num }) {
+  return (
+    <div className="v-step">
+      <div className="v-stephead"><span className="v-stepnum">{num}</span>{t.apply.slotYours}</div>
+      <p className="v-apptime">{formatSlot(iso, lang)}</p>
+      <p className="v-mutetext">{t.apply.slotHow}</p>
+    </div>
+  );
+}
+
 /* Step 2 of booking: the client picks an open time on the attorney's calendar.
    NEXT_PUBLIC_BOOKING_URL is a Google Calendar appointment schedule (or any
    booking page). Without it, the office calls to set the time. */
@@ -268,7 +335,9 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [booked, setBooked] = useState(null);
-  const ready = f.name.trim() && f.phone.trim() && /.+@.+\..+/.test(f.email.trim()) && ack;
+  const [slot, setSlot] = useState("");
+  const [slotsKey, setSlotsKey] = useState(0);
+  const ready = f.name.trim() && f.phone.trim() && /.+@.+\..+/.test(f.email.trim()) && ack && slot;
 
   async function submit() {
     if (!ready || busy) return;
@@ -279,6 +348,7 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
         ...f,
         lang,
         ack: true,
+        slot,
         interest,
         licence: lic ? lic.id : undefined,
         light: carried ? carried.light : undefined,
@@ -289,7 +359,9 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
       setBooked({ ...res, email: f.email.trim() });
       window.scrollTo(0, 0);
     } catch (e) {
-      setErr(e.message);
+      if (e.message === "slot_taken") {
+        setSlot(""); setSlotsKey((k) => k + 1); setErr(t.apply.slotTaken);
+      } else setErr(e.message);
     } finally {
       setBusy(false);
     }
@@ -300,8 +372,9 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
       <div className="v-page v-narrow">
         <div className="v-lightbadge" style={{ color: GREEN, borderColor: GREEN }}>{t.apply.consultSentEyebrow}</div>
         <h1 className="v-h1 v-h1sm">{t.apply.bookedH1}</h1>
-        <p className="v-mutetext" style={{ marginBottom: 26 }}>{t.apply.bookedSteps}</p>
-        <div className="v-stephead"><span className="v-stepnum">1</span>{t.apply.payStepHead}</div>
+        <p className="v-mutetext" style={{ marginBottom: 26 }}>{booked.appointment ? t.apply.bookedStepsSlot : t.apply.bookedSteps}</p>
+        {booked.appointment && <Appointment t={t} lang={lang} iso={booked.appointment} num={1} />}
+        <div className="v-stephead"><span className="v-stepnum">{booked.appointment ? 2 : 1}</span>{t.apply.payStepHead}</div>
         {booked.cardEnabled && (
           <>
             <PayCard clientId={booked.id} kind="consult" label={t.apply.payCard} t={t} />
@@ -315,7 +388,7 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
           <div className="v-zellerow"><span>{t.apply.zelleMemo}</span><strong>{booked.ref}</strong></div>
           <p className="v-zellenote">{t.apply.zelleNote} {booked.email}.</p>
         </div>
-        <PickTime t={t} />
+        {!booked.appointment && <PickTime t={t} />}
         <div className="v-step">
           <div className="v-stephead"><span className="v-stepnum">3</span>{t.apply.confirmStepHead}</div>
           <p className="v-mutetext">{t.apply.confirmStepBody} {booked.email}.</p>
@@ -364,6 +437,8 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
         <Field area rows={3} label={t.apply.consultNote} value={f.note}
           onChange={(e) => setF({ ...f, note: e.target.value })} />
 
+        <SlotPicker t={t} lang={lang} value={slot} onChange={setSlot} reloadKey={slotsKey} />
+
         <label className="v-ack">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           <span>{t.apply.consultAck}</span>
@@ -398,7 +473,7 @@ function Consult({ lic, screening, go, t, lang, onBooked }) {
 }
 
 /* ---------------- portal ---------------- */
-function Portal({ clientId, paidSession, t }) {
+function Portal({ clientId, paidSession, t, lang = "en" }) {
   const PHASES = t.phases;
   const [c, setC] = useState(null);
   const [err, setErr] = useState("");
@@ -447,7 +522,7 @@ function Portal({ clientId, paidSession, t }) {
             : <span style={{ color: AMBER }}>{t.apply.portalConsultPending}</span>}
         </div>
         {justPaid && <div className="v-notice">{t.apply.paidNotice}</div>}
-        {(justPaid || c.consultPaid) && <PickTime t={t} paid />}
+        {c.appointment ? <Appointment t={t} lang={lang} iso={c.appointment} num={"✓"} /> : (justPaid || c.consultPaid) && <PickTime t={t} paid />}
         <p className="v-lede v-ledesm">{t.apply.portalPendingBody}</p>
         {!c.consultPaid && c.cardEnabled && (
           <>
@@ -684,7 +759,7 @@ export default function Flow({ t, lang = "en" }) {
       {view === "packages" && <Packages go={go} pickLicense={pickLicense} t={t} />}
       {view === "consult" && <Consult lic={lic} screening={screening} go={go} t={t} lang={lang} onBooked={setClientId} />}
       {view === "portal" && (clientId
-        ? <Portal clientId={clientId} paidSession={params.get("paid")} t={t} />
+        ? <Portal clientId={clientId} paidSession={params.get("paid")} t={t} lang={lang} />
         : <Packages go={go} pickLicense={pickLicense} t={t} />)}
     </>
   );
